@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Piazza Rossa POS</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="login-screen" class="login-screen">
+    <div class="login-card">
+        <div class="login-logo">
+            <div class="brand-mark large">
+                <svg viewBox="0 0 64 64" aria-label="Logo La Piazza Rossa" role="img">
+                    <path d="M16 10h30c5 0 8 5 6 10L37 52c-1 3-5 4-7 1L12 22c-4-6 0-12 4-12z" fill="currentColor"></path>
+                    <circle cx="33" cy="24" r="3" fill="#fff4e8"></circle>
+                    <circle cx="27" cy="31" r="2.5" fill="#fff4e8"></circle>
+                    <circle cx="39" cy="33" r="2.5" fill="#fff4e8"></circle>
+                </svg>
+            </div>
+            <h1>La Piazza Rossa</h1>
+            <p>Sistema POS para pizzería</p>
+        </div>
+
+        <form id="login-form" class="login-form">
+            <div class="input-group">
+                <label for="login-username">Usuario</label>
+                <input type="text" id="login-username" name="username" placeholder="Ingresa tu usuario" required>
+            </div>
+
+            <div class="input-group">
+                <label for="login-password">Contraseña</label>
+                <input type="password" id="login-password" name="password" placeholder="Ingresa tu contraseña" required>
+            </div>
+
+            <button type="submit" class="primary-btn full-btn">Ingresar</button>
+        </form>
+
+        <p class="login-help">El acceso y los permisos se cargan según el usuario autenticado.</p>
+    </div>
+</div>
+
+<div id="app-shell" class="app-hidden">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand">
+                <div class="brand-mark">
+                    <svg viewBox="0 0 64 64" aria-label="Logo La Piazza Rossa" role="img">
+                        <path d="M16 10h30c5 0 8 5 6 10L37 52c-1 3-5 4-7 1L12 22c-4-6 0-12 4-12z" fill="currentColor"></path>
+                        <circle cx="33" cy="24" r="3" fill="#fff4e8"></circle>
+                        <circle cx="27" cy="31" r="2.5" fill="#fff4e8"></circle>
+                        <circle cx="39" cy="33" r="2.5" fill="#fff4e8"></circle>
+                    </svg>
+                </div>
+                <div>
+                    <h2>La Piazza Rossa</h2>
+                    <p>POS restaurante</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Navegación principal">
+            <button type="button" class="nav-item active" data-view="dashboard">Dashboard</button>
+            <button type="button" class="nav-item" data-view="productos">Productos</button>
+            <button type="button" class="nav-item" data-view="facturacion">Facturación</button>
+            <button type="button" class="nav-item" data-view="clientes">Clientes</button>
+            <button type="button" class="nav-item" data-view="pedidos">Pedidos</button>
+            <button type="button" class="nav-item admin-only" data-view="usuarios">Usuarios</button>
+            <button type="button" class="nav-item admin-only" data-view="roles">Roles</button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-pill">
+                <div class="avatar" id="sidebar-avatar">US</div>
+                <div>
+                    <strong id="sidebar-username">Usuario</strong>
+                    <span id="sidebar-role">Sin sesión</span>
+                </div>
+            </div>
+
+            <button type="button" class="logout-btn" id="logout-btn">
+                Cerrar sesión
+            </button>
+        </div>
+    </aside>
+
+    <div class="main-panel">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">Sistema POS</p>
+                <h2 id="page-title">Dashboard</h2>
+            </div>
+
+            <div class="topbar-actions">
+                <div class="status-badge">Conectado</div>
+                <button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar tema">🌙</button>
+            </div>
+        </header>
+
+        <main class="content" id="main-content">
+            <section class="view active" id="view-dashboard">
+                <div class="hero-card">
+                    <div>
+                        <p class="eyebrow">Resumen operativo</p>
+                        <h3>Control general de la pizzería</h3>
+                        <p>Consulta ventas, clientes, productos y pedidos desde una sola interfaz conectada con tu backend y tu base de datos.</p>
+                    </div>
+
+                    <div class="hero-stats">
+                        <div class="mini-stat">
+                            <span>Clientes</span>
+                            <strong id="kpi-clientes">0</strong>
+                        </div>
+                        <div class="mini-stat">
+                            <span>Productos</span>
+                            <strong id="kpi-productos">0</strong>
+                        </div>
+                        <div class="mini-stat">
+                            <span>Pedidos</span>
+                            <strong id="kpi-pedidos">0</strong>
+                        </div>
+                        <div class="mini-stat">
+                            <span>Usuarios</span>
+                            <strong id="kpi-usuarios">0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-two">
+                    <article class="panel-card">
+                        <div class="panel-head">
+                            <h3>Últimos pedidos</h3>
+                            <button type="button" class="ghost-btn" onclick="cargarPedidos()">Actualizar</button>
+                        </div>
+                        <div id="dashboard-pedidos" class="table-wrap"></div>
+                    </article>
+
+                    <article class="panel-card admin-only-section">
+                        <div class="panel-head">
+                            <h3>Usuarios del sistema</h3>
+                            <button type="button" class="ghost-btn" onclick="cargarUsuarios()">Actualizar</button>
+                        </div>
+                        <div id="dashboard-usuarios" class="list-wrap"></div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="view" id="view-productos">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Menú</p>
+                        <h3>Productos</h3>
+                    </div>
+                    <button type="button" class="primary-btn admin-only" onclick="abrirModal('modal-producto')">
+                        Nuevo producto
+                    </button>
+                </div>
+                <div id="productos-grid" class="product-grid"></div>
+            </section>
+
+            <section class="view" id="view-facturacion">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Venta rápida</p>
+                        <h3>Facturación</h3>
+                    </div>
+                    <button type="button" class="ghost-btn" onclick="limpiarFactura()">Limpiar pedido</button>
+                </div>
+
+                <div class="billing-layout">
+                    <div class="panel-card">
+                        <div class="panel-head">
+                            <h3>Agregar productos al pedido</h3>
+                        </div>
+
+                        <div id="facturacion-productos" class="billing-products"></div>
+
+                        <div class="field">
+                            <label for="factura-cliente-buscar">Cliente</label>
+                            <input
+                                    type="text"
+                                    id="factura-cliente-buscar"
+                                    placeholder="Buscar cliente por nombre"
+                                    autocomplete="off"
+                            >
+                            <input type="hidden" id="factura-cliente-id">
+                            <div id="factura-cliente-resultados" class="cliente-resultados"></div>
+                        </div>
+                    </div>
+
+                    <aside class="panel-card summary-card">
+                        <div class="panel-head">
+                            <h3>Pedido actual</h3>
+                        </div>
+
+                        <div id="pedido-actual" class="order-lines"></div>
+
+                        <div class="summary-totals">
+                            <div><span>Subtotal</span><strong id="subtotal">$0</strong></div>
+                            <div><span>IVA 19%</span><strong id="iva">$0</strong></div>
+                            <div class="total-row"><span>Total</span><strong id="total">$0</strong></div>
+                        </div>
+
+                        <button type="button" class="success-btn" onclick="simularCobro()">Cobrar</button>
+                    </aside>
+                </div>
+            </section>
+
+            <section class="view" id="view-clientes">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Gestión</p>
+                        <h3>Clientes</h3>
+                    </div>
+                    <button type="button" class="primary-btn" onclick="abrirModal('modal-cliente')">
+                        Nuevo cliente
+                    </button>
+                </div>
+
+                <div class="panel-card">
+                    <div id="tabla-clientes" class="table-wrap"></div>
+                </div>
+            </section>
+
+            <section class="view" id="view-pedidos">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Operación</p>
+                        <h3>Pedidos</h3>
+                    </div>
+                    <button type="button" class="ghost-btn" onclick="cargarPedidos()">Actualizar</button>
+                </div>
+
+                <div class="panel-card">
+                    <div id="tabla-pedidos" class="table-wrap"></div>
+                </div>
+            </section>
+
+            <section class="view admin-only-section" id="view-usuarios">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Acceso</p>
+                        <h3>Usuarios</h3>
+                    </div>
+                </div>
+
+                <div class="grid-two">
+                    <article class="panel-card">
+                        <div class="panel-head">
+                            <h3>Listado de usuarios</h3>
+                        </div>
+                        <div id="tabla-usuarios" class="table-wrap"></div>
+                    </article>
+
+                    <article class="panel-card">
+                        <div class="panel-head">
+                            <h3>Roles disponibles</h3>
+                        </div>
+                        <div id="tabla-roles-lite" class="list-wrap"></div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="view admin-only-section" id="view-roles">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Permisos</p>
+                        <h3>Roles</h3>
+                    </div>
+                    <button type="button" class="primary-btn" onclick="abrirModal('modal-rol')">
+                        Nuevo rol
+                    </button>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <div>
+                            <h3>Matriz de roles y permisos</h3>
+                            <p class="section-help">Cada columna a la derecha representa permisos por módulo y acción para cada rol.</p>
+                        </div>
+                    </div>
+
+                    <div id="tabla-roles" class="table-wrap">
+                        <table class="roles-permissions-table">
+                            <thead>
+                            <tr>
+                                <th rowspan="2">ID</th>
+                                <th rowspan="2">Rol</th>
+                                <th colspan="4">Clientes</th>
+                                <th colspan="4">Pedidos</th>
+                                <th colspan="4">Productos</th>
+                                <th colspan="5">Usuarios</th>
+                                <th colspan="4">Roles</th>
+                                <th rowspan="2">Acciones</th>
+                            </tr>
+                            <tr>
+                                <th>Ver</th>
+                                <th>Crear</th>
+                                <th>Editar</th>
+                                <th>Eliminar</th>
+
+                                <th>Ver</th>
+                                <th>Crear</th>
+                                <th>Editar</th>
+                                <th>Eliminar</th>
+
+                                <th>Ver</th>
+                                <th>Crear</th>
+                                <th>Editar</th>
+                                <th>Eliminar</th>
+
+                                <th>Ver</th>
+                                <th>Crear</th>
+                                <th>Editar</th>
+                                <th>Eliminar</th>
+                                <th>Clave</th>
+
+                                <th>Ver</th>
+                                <th>Crear</th>
+                                <th>Editar</th>
+                                <th>Eliminar</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td colspan="24">Cargando roles y permisos...</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- Crear cliente -->
+<div class="modal" id="modal-cliente">
+    <div class="modal-card">
+        <div class="panel-head">
+            <h3>Nuevo cliente</h3>
+            <button type="button" class="icon-btn" aria-label="Cerrar modal de cliente" onclick="cerrarModal('modal-cliente')">✕</button>
+        </div>
+
+        <form id="form-cliente" class="modal-form">
+            <input type="text" id="cliente-nombre" placeholder="Nombre" required>
+            <input type="text" id="cliente-telefono" placeholder="Teléfono">
+            <input type="text" id="cliente-direccion" placeholder="Dirección">
+            <button type="submit" class="primary-btn full-btn">Guardar cliente</button>
+        </form>
+    </div>
+</div>
+
+<!-- Editar cliente -->
+<div class="modal" id="modal-editar-cliente">
+    <div class="modal-card">
+        <div class="panel-head">
+            <h3>Editar cliente</h3>
+            <button type="button" class="icon-btn" aria-label="Cerrar modal de editar cliente" onclick="cerrarModal('modal-editar-cliente')">✕</button>
+        </div>
+
+        <form id="form-editar-cliente" class="modal-form">
+            <input type="hidden" id="editar-cliente-id">
+            <input type="text" id="editar-cliente-nombre" placeholder="Nombre" required>
+            <input type="text" id="editar-cliente-telefono" placeholder="Teléfono">
+            <input type="text" id="editar-cliente-direccion" placeholder="Dirección">
+            <button type="submit" class="primary-btn full-btn">Actualizar cliente</button>
+        </form>
+    </div>
+</div>
+
+<!-- Crear producto -->
+<div class="modal" id="modal-producto">
+    <div class="modal-card">
+        <div class="panel-head">
+            <h3>Nuevo producto</h3>
+            <button type="button" class="icon-btn" aria-label="Cerrar modal de producto" onclick="cerrarModal('modal-producto')">✕</button>
+        </div>
+
+        <form id="form-producto" class="modal-form">
+            <input type="text" id="producto-nombre" placeholder="Nombre" required>
+            <input type="text" id="producto-descripcion" placeholder="Descripción">
+            <input type="number" step="0.01" id="producto-precio" placeholder="Precio" required>
+            <button type="submit" class="primary-btn full-btn">Guardar producto</button>
+        </form>
+    </div>
+</div>
+
+<!-- Editar producto -->
+<div class="modal" id="modal-editar-producto">
+    <div class="modal-card">
+        <div class="panel-head">
+            <h3>Editar producto</h3>
+            <button type="button" class="icon-btn" aria-label="Cerrar modal de editar producto" onclick="cerrarModal('modal-editar-producto')">✕</button>
+        </div>
+
+        <form id="form-editar-producto" class="modal-form">
+            <input type="hidden" id="editar-producto-id">
+            <input type="text" id="editar-producto-nombre" placeholder="Nombre" required>
+            <input type="text" id="editar-producto-descripcion" placeholder="Descripción">
+            <input type="number" step="0.01" id="editar-producto-precio" placeholder="Precio" required>
+            <button type="submit" class="primary-btn full-btn">Actualizar producto</button>
+        </form>
+    </div>
+</div>
+
+<!-- Crear rol -->
+<div class="modal" id="modal-rol">
+    <div class="modal-card">
+        <div class="panel-head">
+            <h3>Nuevo rol</h3>
+            <button type="button" class="icon-btn" aria-label="Cerrar modal de rol" onclick="cerrarModal('modal-rol')">✕</button>
+        </div>
+
+        <form id="form-rol" class="modal-form">
+            <input type="text" id="rol-nombre" placeholder="Nombre del rol" required>
+            <button type="submit" class="primary-btn full-btn">Guardar rol</button>
+        </form>
+    </div>
+</div>
+
+<!-- Editar rol -->
+<div class="modal" id="modal-editar-rol">
+    <div class="modal-card">
+        <div class="panel-head">
+            <h3>Editar rol</h3>
+            <button type="button" class="icon-btn" aria-label="Cerrar modal de editar rol" onclick="cerrarModal('modal-editar-rol')">✕</button>
+        </div>
+
+        <form id="form-editar-rol" class="modal-form">
+            <input type="hidden" id="editar-rol-id">
+            <input type="text" id="editar-rol-nombre" placeholder="Nombre del rol" required>
+            <button type="submit" class="primary-btn full-btn">Actualizar rol</button>
+        </form>
+    </div>
+</div>
+
+<!-- Editar pedido -->
+<div class="modal" id="modal-editar-pedido">
+    <div class="modal-card">
+        <div class="panel-head">
+            <h3>Editar pedido</h3>
+            <button type="button" class="icon-btn" aria-label="Cerrar modal de editar pedido" onclick="cerrarModal('modal-editar-pedido')">✕</button>
+        </div>
+
+        <form id="form-editar-pedido" class="modal-form">
+            <input type="hidden" id="editar-pedido-id">
+            <input type="text" id="editar-pedido-cliente" placeholder="Cliente">
+            <input type="datetime-local" id="editar-pedido-fecha">
+            <input type="number" step="0.01" id="editar-pedido-total" placeholder="Total">
+            <button type="submit" class="primary-btn full-btn">Actualizar pedido</button>
+        </form>
+    </div>
+</div>
+
+<!-- Editar usuario -->
+<div class="modal" id="modal-editar-usuario">
+    <div class="modal-card">
+        <div class="panel-head">
+            <h3>Editar usuario</h3>
+            <button type="button" class="icon-btn" aria-label="Cerrar modal de editar usuario" onclick="cerrarModal('modal-editar-usuario')">✕</button>
+        </div>
+
+        <form id="form-editar-usuario" class="modal-form">
+            <input type="hidden" id="editar-usuario-id">
+            <input type="text" id="editar-usuario-username" placeholder="Usuario" required>
+            <select id="editar-usuario-rol" required>
+                <option value="">Selecciona un rol</option>
+            </select>
+            <select id="editar-usuario-activo" required>
+                <option value="true">Activo</option>
+                <option value="false">Inactivo</option>
+            </select>
+            <button type="submit" class="primary-btn full-btn">Actualizar usuario</button>
+        </form>
+    </div>
+</div>
+
+<!-- Cambiar contraseña -->
+<div class="modal" id="modal-password-usuario">
+    <div class="modal-card">
+        <div class="panel-head">
+            <h3>Cambiar contraseña</h3>
+            <button type="button" class="icon-btn" aria-label="Cerrar modal de contraseña" onclick="cerrarModal('modal-password-usuario')">✕</button>
+        </div>
+
+        <form id="form-password-usuario" class="modal-form">
+            <input type="hidden" id="password-usuario-id">
+            <input type="password" id="password-usuario-nueva" placeholder="Nueva contraseña" required>
+            <input type="password" id="password-usuario-confirmar" placeholder="Confirmar contraseña" required>
+            <button type="submit" class="primary-btn full-btn">Actualizar contraseña</button>
+        </form>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
